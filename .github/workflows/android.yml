@@ -39,7 +39,7 @@ jobs:
           packages: 'platform-tools platforms;android-37.0 build-tools;36.0.0'
           log-accepted-android-sdk-licenses: false
       - name: Build, run unit tests, and check lint
-        run: ./gradlew --no-daemon --stacktrace --info :app:assembleDebug :app:testDebugUnitTest :app:lintDebug :app:assembleDebugAndroidTest
+        run: ./gradlew --no-daemon --stacktrace :app:assembleDebug :app:testDebugUnitTest :app:lintDebug :app:assembleDebugAndroidTest
       - name: Enable emulator acceleration
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -55,7 +55,9 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -camera-back none
           script: |
-            ./gradlew --no-daemon :app:connectedDebugAndroidTest
+            adb shell input keyevent KEYCODE_WAKEUP
+            adb shell wm dismiss-keyguard
+            ./gradlew --no-daemon :app:connectedDebugAndroidTest || { adb shell dumpsys window windows > emulator-windows.txt; adb exec-out screencap -p > emulator-failure.png; exit 1; }
             mkdir -p preview-screenshots
             adb pull /sdcard/Android/data/com.example.kyle_dejong_inventory_app/files/screenshots/. preview-screenshots/
       - name: Save emulator screenshots
@@ -74,4 +76,6 @@ jobs:
             app/build/reports/
             app/build/test-results/
             app/build/outputs/androidTest-results/
+            emulator-windows.txt
+            emulator-failure.png
           retention-days: 7
