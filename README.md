@@ -31,7 +31,7 @@ To build from a terminal after configuring the Android SDK:
 
 On Windows, use `gradlew.bat` instead of `./gradlew`. The debug APK is generated at `app/build/outputs/apk/debug/app-debug.apk` and is intentionally excluded from source control.
 
-SMS is optional. Leave it disabled to try the inventory features. To send alerts, use an SMS-capable device with an active SIM, grant SMS permission, and enter a test number you control. Carrier charges may apply. The app reports when a message is submitted to Android; it does not confirm delivery.
+SMS is optional. Leave it disabled to try the inventory features. To send alerts, use an SMS-capable device with an active SIM, grant SMS permission, and enter a test number you control. Carrier charges may apply. The app attempts to submit eligible alerts to Android. The inventory screen does not display submission or delivery status.
 
 ## Tests
 
