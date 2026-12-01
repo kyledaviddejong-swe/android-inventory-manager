@@ -12,6 +12,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
@@ -22,6 +23,8 @@ import androidx.recyclerview.widget.RecyclerView;
 import java.util.List;
 
 public class InventoryActivity extends AppCompatActivity {
+
+    private static final String STATE_ZERO_ONLY = "showZeroOnly";
 
     private RecyclerView recyclerInventory;
     private InventoryDatabaseHelper dbHelper;
@@ -35,6 +38,9 @@ public class InventoryActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        if (savedInstanceState != null) {
+            showZeroOnly = savedInstanceState.getBoolean(STATE_ZERO_ONLY, false);
+        }
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_inventory);
 
@@ -135,6 +141,18 @@ public class InventoryActivity extends AppCompatActivity {
                     return insets;
                 }
         );
+    }
+
+    @Override
+    protected void onSaveInstanceState(@NonNull Bundle outState) {
+        outState.putBoolean(STATE_ZERO_ONLY, showZeroOnly);
+        super.onSaveInstanceState(outState);
+    }
+
+    @Override
+    protected void onDestroy() {
+        dbHelper.close();
+        super.onDestroy();
     }
 
     private void refreshInventory() {

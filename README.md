@@ -1,8 +1,18 @@
 # Android Warehouse Inventory
 
+[![Android checks](https://github.com/kyledaviddejong-swe/android-inventory-manager/actions/workflows/android.yml/badge.svg)](https://github.com/kyledaviddejong-swe/android-inventory-manager/actions/workflows/android.yml)
+
 A Java Android app for keeping track of stock: create an account, find an item, change its quantity or location, and get back to work. Inventory and account settings persist locally in SQLite.
 
 **Included:** the Android Studio project, Gradle wrapper, and JUnit/Robolectric tests. Android 14 (API 34) or newer is required to run the app.
+
+## Screenshots
+
+Android 14 emulator with disposable sample inventory and SMS disabled. Select an image to view it at full size.
+
+| Inventory | Editing an item | Zero-stock filter |
+|---|---|---|
+| ![Inventory screen with sample warehouse stock](docs/images/inventory.png) | ![Dialog for editing an item's name, quantity, and location](docs/images/edit-item.png) | ![Inventory filtered to items with zero stock](docs/images/zero-stock.png) |
 
 ## What it does
 
@@ -31,7 +41,7 @@ To build from a terminal after configuring the Android SDK:
 
 On Windows, use `gradlew.bat` instead of `./gradlew`. The debug APK is generated at `app/build/outputs/apk/debug/app-debug.apk` and is intentionally excluded from source control.
 
-SMS is optional. Leave it disabled to try the inventory features. To send alerts, use an SMS-capable device with an active SIM, grant SMS permission, and enter a test number you control. Carrier charges may apply. The app reports when a message is submitted to Android; it does not confirm delivery.
+SMS is optional. Leave it disabled to try the inventory features. To send alerts, use an SMS-capable device with an active SIM, grant SMS permission, and enter a test number you control. Carrier charges may apply. The app attempts to submit eligible alerts to Android. The inventory screen does not display submission or delivery status.
 
 ## Tests
 
@@ -39,9 +49,15 @@ SMS is optional. Leave it disabled to try the inventory features. To send alerts
 ./gradlew :app:testDebugUnitTest :app:lintDebug
 ```
 
-Verified October 26, 2026: the debug build succeeded, **all 15 tests passed**, and lint reported no errors.
+Verified December 1, 2026: the debug build succeeded, **16 JVM tests and one emulator test passed**, and lint reported no errors. The workflow above runs these checks on code changes.
 
-The tests cover password verification, account persistence, inventory CRUD and search, invalid quantities, database migration, account-specific SMS preferences, disabling alerts, and permission-screen recreation. They run with Robolectric on the JVM and do not send real SMS messages.
+The tests cover password verification, account persistence, inventory CRUD and search, invalid quantities, database migration, account-specific SMS preferences, disabling alerts, permission-screen recreation, and preserving inventory search and filtering across screen recreation. They run with Robolectric on the JVM and do not send real SMS messages.
+
+The additional emulator test checks the inventory screen, opens the edit dialog, and verifies that the zero-stock filter survives activity recreation. It captures the screenshots above using disposable sample data with SMS disabled. To run it with an Android 14 or newer emulator connected:
+
+```bash
+./gradlew :app:connectedDebugAndroidTest
+```
 
 See [test results and known limitations](docs/VERIFICATION.md) for details.
 
