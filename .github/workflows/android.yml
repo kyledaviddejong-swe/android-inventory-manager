@@ -57,7 +57,7 @@ jobs:
           script: |
             adb shell input keyevent KEYCODE_WAKEUP
             adb shell wm dismiss-keyguard
-            ./gradlew --no-daemon :app:connectedDebugAndroidTest || { adb shell dumpsys window windows > emulator-windows.txt; adb exec-out screencap -p > emulator-failure.png; exit 1; }
+            ./gradlew --no-daemon -Pandroid.injected.androidTest.leaveApksInstalledAfterRun=true :app:connectedDebugAndroidTest || { adb shell dumpsys window windows > emulator-windows.txt; adb exec-out screencap -p > emulator-failure.png; exit 1; }
             mkdir -p preview-screenshots
             adb pull /sdcard/Android/data/com.example.kyle_dejong_inventory_app/files/screenshots/. preview-screenshots/
       - name: Save emulator screenshots
